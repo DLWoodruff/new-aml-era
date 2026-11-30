@@ -1,0 +1,49 @@
+diff -ru /home/dlw/Documents/Research/uc_rerun/modify/runs/20261130-153008/src_original/instance.h /home/dlw/Documents/Research/uc_rerun/modify/runs/20261130-153008/src_after_step1/instance.h
+--- /home/dlw/Documents/Research/uc_rerun/modify/runs/20261130-153008/src_original/instance.h	2026-11-30 15:30:08.894391885 -0800
++++ /home/dlw/Documents/Research/uc_rerun/modify/runs/20261130-153008/src_after_step1/instance.h	2026-11-30 15:34:15.314969467 -0800
+@@ -5,6 +5,10 @@
+ 
+ #include <stdio.h>
+ 
++/* N^SU of (70): the most generators that may start up in any one period. It is
++ * fixed by the formulation, not read from the data. */
++#define UC_N_SU 3
++
+ typedef struct {
+     char *name;
+     int must_run;
+diff -ru /home/dlw/Documents/Research/uc_rerun/modify/runs/20261130-153008/src_original/model.c /home/dlw/Documents/Research/uc_rerun/modify/runs/20261130-153008/src_after_step1/model.c
+--- /home/dlw/Documents/Research/uc_rerun/modify/runs/20261130-153008/src_original/model.c	2026-11-30 15:30:08.894247933 -0800
++++ /home/dlw/Documents/Research/uc_rerun/modify/runs/20261130-153008/src_after_step1/model.c	2026-11-30 15:34:15.314858044 -0800
+@@ -534,6 +534,12 @@
+             if (!o->reserve_printed) row_add(b, m->pw[t], 1.0);
+             row_add(b, m->sr[t], 1.0);
+             row_end(b, GRB_GREATER_EQUAL, in->demand[t] + in->reserve[t]);
++
++            /* (70): start-up limit. Only v(t) inside the horizon enters; it has no
++             * slack. */
++            row_begin(b);
++            for (int gi = 0; gi < in->ngen; gi++) row_add(b, m->gen[gi].v[t], 1.0);
++            row_end(b, GRB_LESS_EQUAL, (double)UC_N_SU);
+         }
+     }
+ 
+diff -ru /home/dlw/Documents/Research/uc_rerun/modify/runs/20261130-153008/src_original/model.h /home/dlw/Documents/Research/uc_rerun/modify/runs/20261130-153008/src_after_step1/model.h
+--- /home/dlw/Documents/Research/uc_rerun/modify/runs/20261130-153008/src_original/model.h	2026-11-30 15:30:08.894505011 -0800
++++ /home/dlw/Documents/Research/uc_rerun/modify/runs/20261130-153008/src_after_step1/model.h	2026-11-30 15:34:15.314946265 -0800
+@@ -1,4 +1,5 @@
+-/* Builds formulation T (Knueven, Ostrowski, Watson; Table 3) as a Gurobi model. */
++/* Builds formulation T (Knueven, Ostrowski, Watson; Table 3), with the start-up
++ * limit (70) of formulation.tex, as a Gurobi model. */
+ #ifndef UC_MODEL_H
+ #define UC_MODEL_H
+ 
+@@ -24,7 +25,7 @@
+     int no_hist_v;          /* ignore historical v(t), t<1, in (38), (40), (41) */
+     int first_ramp_u0;      /* (35) at t=1 with RU u(0) instead of RU u(1) - RU v(1) */
+     int base_model;         /* basic physical model instead of T; see NOTES.md */
+-    int only_gen;           /* >= 0: single generator with no system rows */
++    int only_gen;           /* >= 0: single generator with no system rows, (63)-(70) */
+ } ModelOptions;
+ 
+ typedef struct {

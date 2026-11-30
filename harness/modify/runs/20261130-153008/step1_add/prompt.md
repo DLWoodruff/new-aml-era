@@ -1,0 +1,1 @@
+`formulation.tex` has been edited. Update the program so that it implements the formulation as it now stands, and update `NOTES.md` if the change affects anything recorded there. Then rebuild the program. Do not run any solves. Finish when these are done.

@@ -1,0 +1,150 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\newcommand{\Pmax}{\overline{P}}
+\newcommand{\Pmin}{\underline{P}}
+\newcommand{\pbar}{\overline{p}}
+\begin{document}
+\section*{The Tight Formulation (T) of Knueven, Ostrowski, and Watson}
+The equation numbers are those of the source paper. All equations appear as published; \texttt{NOTES.md} records where the program departs from them.
+\subsection*{Notation}
+
+
+As in the source, the generator subscript $g$ is dropped where it is clear, constraints hold for each $g \in \mathcal{G}$ and $t \in \mathcal{T} = \{1,\dots,T\}$ unless stated otherwise, $v(t)$ and $w(t)$ for $t<1$ come from historical data, and $v(t)$ and $w(t)$ for $t>T$ are $0$.
+
+\paragraph{Parameters.}
+$\Pmin$, $\Pmax$: minimum and maximum power output.
+$\Pmax^{\,l}$: maximum power available for piecewise segment $l \in \mathcal{L}$, with $\Pmax^{\,0}=\Pmin$.
+$RU$, $RD$, $SU$, $SD$: ramp-up, ramp-down, start-up, and shut-down rates.
+$UT$, $DT$: minimum up time and down time.
+$U$, $D$: hours the generator must be on or off at $t=1$.
+$C^l$: cost coefficient of segment $l$.
+$C^R$: cost of running at $\Pmin$.
+$C^s$: start-up cost in category $s \in \mathcal{S}=\{1,\dots,S\}$, from hottest to coldest.
+$\underline{T}^s$: time offline after which category $s$ is used, with $\underline{T}^1 = DT$ and $\underline{T}^S = TC$.
+$C^w$: shut-down cost.
+$C_{LP}$, $C_{RP}$: penalties on load mismatch and reserve shortfall.
+$D_n(t)$: load at bus $n$.
+$R(t)$: spinning reserve requirement.
+$\underline{W}_n(t)$, $\overline{W}_n(t)$: must-take and available renewable generation at bus $n$.
+$B_k$, $F_k$: susceptance and capacity of branch $k$, which runs from bus $k(n)$ to bus $k(m)$.
+
+\paragraph{Variables.}
+$u(t), v(t), w(t) \in \{0,1\}$: on, start-up, and shut-down status.
+$p'(t) \ge 0$: power above minimum, with $p(t) = p'(t) + \Pmin u(t)$ \eqref{eq:12}.
+$\pbar'(t) \ge 0$: maximum power available above minimum, with $\pbar(t) = \pbar'(t) + \Pmin u(t)$ \eqref{eq:13}.
+$p^l(t) \ge 0$: power from segment $l$.
+$c^p(t), c^{SU}(t), c^{SD}(t)$: production cost above $\Pmin$, start-up cost, and shut-down cost.
+$x(t,t') \in \{0,1\}$: shut-down at $t$ and start-up at $t'$, for $t'-TC < t \le t'-DT$.
+$p_{W,n}(t) \ge 0$: renewable generation used at bus $n$.
+$f_k(t)$: flow on branch $k$.
+$\theta_n(t)$: voltage angle at bus $n$.
+$s_n(t)$, $s_n^+(t), s_n^-(t) \ge 0$: load mismatch and its positive and negative parts.
+$s_R(t) \ge 0$: reserve shortfall.
+
+\paragraph{Derived quantities.}
+\[
+T^{RU} = \left\lfloor \frac{\Pmax - SU}{RU} \right\rfloor, \qquad
+T^{RD} = \left\lfloor \frac{\Pmax - SD}{RD} \right\rfloor, \qquad
+K^{SD}(t) = \min\{T^{RD},\, UT-1,\, T-t-1\},
+\]
+\[
+K^{SU}(t) = \min\{T^{RU},\, UT-2-[K^{SU}(t)]^+,\, t-1\}, \qquad [\,\cdot\,]^+ := \max\{\cdot,0\}.
+\]
+\[
+C^v(l) := \begin{cases}
+0 & \Pmax^{\,l} \le SU \\
+\Pmax^{\,l} - SU & \Pmax^{\,l-1} < SU < \Pmax^{\,l} \\
+\Pmax^{\,l} - \Pmax^{\,l-1} & \Pmax^{\,l-1} \ge SU
+\end{cases}
+\qquad
+C^w(l) := \begin{cases}
+0 & \Pmax^{\,l} \le SD \\
+\Pmax^{\,l} - SD & \Pmax^{\,l-1} < SD < \Pmax^{\,l} \\
+\Pmax^{\,l} - \Pmax^{\,l-1} & \Pmax^{\,l-1} \ge SD
+\end{cases}
+\]
+
+\subsection*{The formulation}
+
+
+\paragraph{Objective.}
+\begin{equation}
+\min \sum_{t \in \mathcal{T}} \left( \sum_{g \in \mathcal{G}} \left( c^p_g(t) + C^R_g u_g(t) + c^{SU}_g(t) + c^{SD}_g(t) \right) + \sum_{n \in \mathcal{N}} C_{LP} \left( s_n^+(t) + s_n^-(t) \right) + C_{RP}\, s_R(t) \right). \tag{69}
+\end{equation}
+The cost variables defined by equalities below are substituted directly into (69).
+
+\paragraph{Linking relations.}
+\begin{align}
+p(t) &= p'(t) + \Pmin u(t) \tag{12}\label{eq:12} \\
+\pbar(t) &= \pbar'(t) + \Pmin u(t) \tag{13}\label{eq:13}
+\end{align}
+
+\paragraph{Up-time and down-time.}
+\begin{align}
+u(t) - u(t-1) &= v(t) - w(t) && t \in \mathcal{T} \tag{2} \\
+\sum_{i=1}^{\min\{U,T\}} u(i) &= \min\{U,T\} \tag{3a} \\
+\sum_{i=1}^{\min\{D,T\}} u(i) &= 0 \tag{3b} \\
+\sum_{i=t-UT+1}^{t} v(i) &\le u(t) && t \in \{UT,\dots,T\} \tag{4} \\
+\sum_{i=t-DT+1}^{t} w(i) &\le 1-u(t) && t \in \{DT,\dots,T\} \tag{5}
+\end{align}
+
+\paragraph{Generation limits.}
+Constraint (17) holds for all generators, and (23) holds for generators with $UT=1$:
+\begin{align}
+p'(t) &\le \pbar'(t) \tag{17} \\
+\pbar'(t) &\le (\Pmax-\Pmin)u(t) - (\Pmax-SU)v(t) - [SU-SD]^+ w(t+1) \tag{23a} \\
+\pbar'(t) &\le (\Pmax-\Pmin)u(t) - (\Pmax-SD)w(t+1) - [SD-SU]^+ v(t) \tag{23b}
+\end{align}
+The source states (23) with $p'(t)+r(t)$ on the left, which equals $\pbar'(t)$ by its equation (14). The variable upper bounds are (38), then (40) if $T^{RU} > UT-2$, and (41) if $K^{SD}(t)>0$:
+\begin{align}
+\pbar(t) &\le \Pmax u(t) - (\Pmax-SD)w(t+1) - \sum_{i=0}^{\min\{UT-2,\,T^{RU}\}} (\Pmax-SU-iRU)\, v(t-i) \tag{38} \\
+\pbar(t) &\le \Pmax u(t) - \sum_{i=0}^{\min\{UT-1,\,T^{RU}\}} (\Pmax-SU-iRU)\, v(t-i) \tag{40} \\
+p(t) &\le \Pmax u(t) - \sum_{i=0}^{K^{SD}(t)} (\Pmax-(SD+iRD))\, w(t+1+i) - \sum_{i=0}^{K^{SU}(t)} (\Pmax-(SU+iRU))\, v(t-i) \tag{41}
+\end{align}
+If $K^{SU}(t) < T^{RU}$, the term $-[(SU+(K^{SU}(t)+1)RU) - (SD+T^{RD}RD)]^+\, v(t-(K^{SU}(t)+1))$ is added to the right-hand side of (41).
+
+\paragraph{Ramp limits.}
+\begin{align}
+\pbar'(t) - p'(t-1) &\le (SU-\Pmin-RU)v(t) + RU\, u(t) \tag{35} \\
+p'(t-1) - p'(t) &\le (SD-\Pmin-RD)w(t) + RD\, u(t-1) \tag{36}
+\end{align}
+
+\paragraph{Piecewise production.}
+Constraints (43) and (44) hold for all generators, (46) holds if $UT>1$, and (48) holds otherwise:
+\begin{align}
+\sum_{l \in \mathcal{L}} p^l(t) &= p'(t) \tag{43} \\
+\sum_{l \in \mathcal{L}} C^l p^l(t) &= c^p(t) \tag{44} \\
+p^l(t) &\le (\Pmax^{\,l}-\Pmax^{\,l-1})u(t) - C^v(l)v(t) - C^w(l)w(t+1) && l \in \mathcal{L} \tag{46} \\
+p^l(t) &\le (\Pmax^{\,l}-\Pmax^{\,l-1})u(t) - C^v(l)v(t) - [C^v(l)-C^w(l)]^+ w(t+1) && l \in \mathcal{L} \tag{48a} \\
+p^l(t) &\le (\Pmax^{\,l}-\Pmax^{\,l-1})u(t) - C^w(l)w(t+1) - [C^w(l)-C^v(l)]^+ v(t) && l \in \mathcal{L} \tag{48b}
+\end{align}
+
+\paragraph{Start-up and shut-down cost.}
+\begin{align}
+\sum_{t'=t-TC+1}^{t-DT} x(t',t) &\le v(t) \tag{59} \\
+\sum_{t'=t+DT}^{t+TC-1} x(t,t') &\le w(t) \tag{60} \\
+c^{SU}(t) &= C^S v(t) - \sum_{s=1}^{S-1} (C^S-C^s) \left( \sum_{t'=t-\underline{T}^{s+1}+1}^{t-\underline{T}^{s}} x(t',t) \right) \tag{61} \\
+c^{SD}(t) &= C^w w(t) \tag{62}
+\end{align}
+
+\paragraph{System constraints.}
+\begin{align}
+\underline{W}_n(t) \le p_{W,n}(t) &\le \overline{W}_n(t) && \forall t \in \mathcal{T},\ \forall n \in \mathcal{N} \tag{63} \\
+f_k(t) &= B_k \left( \theta_{k(n)}(t) - \theta_{k(m)}(t) \right) && \forall k \in \mathcal{K},\ \forall t \in \mathcal{T} \tag{64a} \\
+-F_k \le f_k(t) &\le F_k && \forall k \in \mathcal{K},\ \forall t \in \mathcal{T} \tag{64b} \\
+-\pi \le \theta_n(t) &\le \pi && \forall n \in \mathcal{N},\ \forall t \in \mathcal{T} \tag{64c} \\
+\theta_1(t) &= 0 && \forall t \in \mathcal{T} \tag{64d}
+\end{align}
+\begin{equation}
+\sum_{g \in \mathcal{G}_n} p_g(t) + p_{W,n}(t) + \sum_{k \in \delta^+(n)} f_k(t) - \sum_{k \in \delta^-(n)} f_k(t) + s_n(t) = D_n(t) \qquad \forall n \in \mathcal{N},\ \forall t \in \mathcal{T} \tag{65}
+\end{equation}
+\begin{align}
+s_n(t) &= s_n^+(t) - s_n^-(t) && \forall n \in \mathcal{N},\ \forall t \in \mathcal{T} \tag{66a} \\
+s_n^+(t),\ s_n^-(t) &\ge 0 && \forall n \in \mathcal{N},\ \forall t \in \mathcal{T} \tag{66b} \\
+\sum_{g \in \mathcal{G}} \pbar_g(t) + s_R(t) &\ge \sum_{n \in \mathcal{N}} D_n(t) + R(t) && \forall t \in \mathcal{T} \tag{67}
+\end{align}
+Here $\delta^+(n)$ and $\delta^-(n)$ are the lines to and from bus $n$. With only one bus, the authors drop (64), and the flow sums in (65) are empty, which leaves a system-wide demand constraint.
+
+\end{document}

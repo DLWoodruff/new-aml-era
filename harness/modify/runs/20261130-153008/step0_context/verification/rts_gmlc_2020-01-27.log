@@ -1,0 +1,12 @@
+objective=1230475.366858
+bound=1230407.984483
+gap=0.00005476
+nodes=20366
+status=OPTIMAL
+runtime=38.65
+size=39137 vars, 21425 binaries, 44488 constraints, 206976 nonzeros
+load_shed_mwh=0.000000
+over_generation_mwh=0.000000
+reserve_shortfall_mwh=0.000000
+renewable_used_mwh=127873.596
+renewable_available_mwh=148361.000

@@ -1,0 +1,3 @@
+rts_gmlc_2020-12-23: objective=2707509.117416 bound=2707260.274187 max_starts_per_period=4 total_starts=7
+rts_gmlc_2020-01-27: objective=1230475.366858 bound=1230407.984483 max_starts_per_period=11 total_starts=24
+rts_gmlc_2020-07-06: objective=3729194.920899 bound=3728825.770989 max_starts_per_period=2 total_starts=3

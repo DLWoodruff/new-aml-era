@@ -17,6 +17,8 @@ directed the work, edited the text, and is responsible for the final content.
 - `harness/`: the prompts, the isolation and timing scripts, the checker, and EGRET's cached
   answers. `harness/README.md` describes the procedure.
 - `harness/extra_checks/`: three checks cited in the note that were run by hand afterward.
+- `harness/modify/`: the timed experiment in which Claude Code changes the program after a
+  constraint is added to the formulation's LaTeX and then removed. See `harness/modify/README.md`.
 - `harness/runs/20261105-173249-run/`: the records of the experiment reported in the note, with
   `creation/` for the session that wrote the program and `refinement/` for the verification rounds
   and the one refinement session.

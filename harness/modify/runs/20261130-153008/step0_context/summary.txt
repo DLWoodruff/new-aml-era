@@ -1,0 +1,15 @@
+events: 59
+event_stream_minutes: 0.61
+subtype: success
+is_error: False
+num_turns: 19
+duration_ms: 36687
+duration_api_ms: 34972
+total_cost_usd: 0.6724051999999999
+model_usage: {"claude-opus-5-5": {"inputTokens": 22, "outputTokens": 3691, "cacheReadInputTokens": 588366, "cacheCreationInputTokens": 60103, "webSearchRequests": 0, "costUSD": 0.6724051999999999, "contextWindow": 1000000, "maxOutputTokens": 128000, "thinkingTokens": 292, "cacheCreationEphemeral5mInputTokens": 0, "cacheCreationEphemeral1hInputTokens": 60103, "canonicalModel": "claude-opus-5-5", "provider": "firstParty", "costBasis": "list"}}
+permission_denials: 1
+   {"tool_name": "Bash", "tool_use_id": "toolu_01CsUhYnHvJtgauJ2x1w3kKG", "tool_input": {"command": "ls -la tools && wc -l tools/* && echo \"GUROBI_HOME=$GUROBI_HOME\" && cmake --version | head -1", "des
+tool_calls: {"Bash": 4, "Glob": 1, "Grep": 2, "Read": 11}
+tool_errors: 1
+milestone: first successful build at 0.3 min
+isolation_audit: 0 tool calls to review
