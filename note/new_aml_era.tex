@@ -95,7 +95,7 @@ decomposing them. The interpretation of the algebraic model is done by
 an LLM and the instantiation of the model in a solver is done by C
 code. It took the LLM about 13 minutes to read the entire paper and then
 produce the C program for one of the models in it.
-With the paper and program already in its context, a Claude Code session took 79 seconds to update the C program after we added a constraint to the formulation's LaTeX (a system-wide limit on start-ups per period), and 38 seconds to update it after we removed the constraint again. These times include recompiling the program but not solving any instances, and the second change restored the source exactly.
+With the paper and program already in its context, a Claude Code session took 79 seconds to update the C program after we added a constraint to the formulation's LaTeX (a system-wide limit on start-ups per period), and 38 seconds to update it after we removed the constraint again. These times include recompiling the program but not solving any instances.
 
 An AML and an LLM are not interchangeable translators, however. An AML
 translates the same way every time and leaves behind a readable model
@@ -103,7 +103,8 @@ that can be maintained and passed to other solvers, whereas the LLM
 left us more than a thousand lines of C tied to one solver's API (on the
 other hand, having the LLM rewrite for a new solver is not difficult). The
 LLM also did more than translate: working from the paper alone, it
-found five problems in the published formulation and resolved them
+found five problems in the published formulation (all five were
+already handled correctly in EGRET) and resolved them
 with its own judgment, including a change to (67) that moves the cost
 of one instance by 135\%. That ability is useful, but it is also why
 the result needs independent verification, and any regenerated program
