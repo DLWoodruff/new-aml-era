@@ -23,26 +23,29 @@
 \begin{abstract}
 Algebraic modeling languages (AMLs) let a modeler state an
 optimization problem in something close to the indexed algebraic
-notation of a textbook. An AML serves as a translator to produce the data
-structures a solver needs.  This note asks the question: Why not let a
-large language model (LLM) go directly from the algebraic notation to
-an implementation in, say, the C programming language and ``cut out the
-middleman'' so to speak?
-Claude Code translated a published unit commitment formulation directly into a C program that calls Gurobi, with no AML in between. On the pglib-uc instances the program generally agrees with the open-source EGRET package, which implements the same formulation.
+notation of a textbook. An AML serves as a translator to produce the
+data structures a solver needs.  This note asks the question: Why not
+let a large language model (LLM) go directly from the algebraic
+notation to an implementation for deployment in, say, the C programming
+language and ``cut out the middleman'' so to speak?  Claude Code
+translated a published unit commitment formulation directly into a C
+program that calls Gurobi, with no AML in between. On the pglib-uc
+instances the program generally agrees with the open-source EGRET
+package, which implements the same formulation.
 \end{abstract}
 
 Algebraic modeling languages (AMLs) let a modeler state an
 optimization problem in something close to the indexed algebraic
-notation of a textbook. An AML serves as a translator to produce the data
-structures a solver needs.  This note asks the question: Why not let a
-large language model (LLM) go directly from the algebraic notation to
-an implementation in, say, the C programming language and ``cut out the
-middleman'' so to speak? We suggest a few answers to this question, but
-also demonstrate using Claude Code~\cite{claudecode} that it is a very
-reasonable question.
+notation of a textbook. An AML serves as a translator to produce the
+data structures a solver needs.  This note asks the question: Why not
+let a large language model (LLM) go directly from the algebraic
+notation to an implementation for deployment in, say, the C
+programming language and ``cut out the middleman'' so to speak? We
+suggest a few answers to this question, but also demonstrate using
+Claude Code~\cite{claudecode} that it is a very reasonable question.
 
 
-\section{Literature Review Mainly Done by Claude Code}
+\section{Short Literature Review}
 
 Early steps toward machine-readable symbolic statements of mathematical programs include Pugh's language for nonlinear programming~\cite{pugh1972} and the data-structure facility of the UIMP matrix-generator system~\cite{ellison1982}, and Fourer made the systematic case for modeling languages over the matrix generators then in wide use~\cite{fourer1983}. GAMS, which began at the World Bank, is generally regarded as the first AML to see broad use~\cite{bisschop1982,meeraus1983,brooke1988,bussieck2004,greenberg1992comparison}, and AMPL followed~\cite{fourer1990,fourer2003,fourer2004}. Other long-lived systems include LINGO from LINDO Systems~\cite{cunningham2004}, AIMMS~\cite{bisschop2004}, LPL~\cite{hurlimann1988,hurlimann2004}, MPL from Maximal Software~\cite{kristjansson2004}, Mosel from the Xpress family of products~\cite{colombani2004}, and OPL~\cite{vanhentenryck2004}, along with the MATLAB-based TOMLAB environment~\cite{holmstrom2004} and SAMPL, an extension for stochastic programming~\cite{valente2009}. Most of these systems are or became commercial products. Others came out of university research, including the menu-driven CAMPS from Brunel~\cite{lucas1988}, MODLER from the University of Colorado~\cite{greenberg1992modler}, the MINOPT language from Princeton~\cite{schweiger2004}, and ASCEND from Carnegie Mellon~\cite{piela1991}. Another early system is PAM~\cite{welch1987}, and related conceptual work includes Geoffrion's structured modeling~\cite{geoffrion1987} and Bisschop and Kuip's treatment of compound and hierarchical sets~\cite{bisschop1993compound,bisschop1993hier}. Surveys and comparisons of this generation of systems are available in~\cite{greenberg1992comparison,kuip1993,rosenthal2001,kallrath2004intro,kallrath2012,fourer2013}.
 
@@ -63,7 +66,7 @@ Claude Code wrote the program, including a JSON reader, and a CMake file, with n
 
 Working from the paper alone, Claude Code found that (T) cannot be implemented exactly as published, and it recorded each departure with its reason; Appendix~\ref{app:departures} lists them. Two of them matter numerically. Taken literally, the ranges in (4) and (5) are empty for generators whose minimum times exceed the horizon, which it measured as lowering the cost of one FERC instance by 12.7\%, and (67) as published raises the cost of one RTS-GMLC instance by 135\%. It flagged its change to (67) as the decision we might want to overrule, and we kept it.
 
-None of these troubles with (T) are in EGRET 0.6.2~\cite{egret}, as we checked afterward: EGRET has the corrected $K^{SU}(t)$, additional term in (41), and (48), includes $p_W(t)$ in (67), and caps minimum times at $T$ so that (4) and (5) are not empty.
+None of these troubles with (T) are in EGRET 0.6.2~\cite{egret}, as we checked afterward: EGRET has the corrected $K^{SU}(t)$, additional term in (41), and form of (48), includes $p_W(t)$ in (67), and caps minimum times at $T$ so that (4) and (5) are not empty.
 
 \subsection{Validation Using EGRET and Refinement}
 \label{sec:validation}
@@ -87,7 +90,7 @@ This check covers LP bounds only, so it does not test integer solutions. We also
 
 \section{Discussion \label{sec:discussion}}
 
-We aren't really cutting out the AML ``middleman'' tasks; we are
+We are not really cutting out the AML ``middleman'' tasks; we are
 decomposing them. The interpretation of the algebraic model is done by
 an LLM and the instantiation of the model in a solver is done by C
 code. It took the LLM about 13 minutes to read the entire paper and then
@@ -98,7 +101,7 @@ An AML and an LLM are not interchangeable translators, however. An AML
 translates the same way every time and leaves behind a readable model
 that can be maintained and passed to other solvers, whereas the LLM
 left us more than a thousand lines of C tied to one solver's API (on the
-other hand, having the LLM rewrite for a new solver is easy). The
+other hand, having the LLM rewrite for a new solver is not difficult). The
 LLM also did more than translate: working from the paper alone, it
 found five problems in the published formulation and resolved them
 with its own judgment, including a change to (67) that moves the cost
@@ -122,7 +125,7 @@ At the time of this writing, the use of LLMs in optimization model
 development is still evolving. Certainly, LLMs are very good at
 translating models from one format to another, freeing modelers to
 express their models however they like and rely on an LLM to translate
-them fairly quickly.
+them fairly quickly into another format for deployment or further development.
 
 \section*{Code and Data Availability}
 
@@ -286,7 +289,7 @@ Claude Code identified and implemented these departures without seeing EGRET, as
 \begin{itemize}
 \item \textbf{The definition of $K^{SU}(t)$.} As published, this definition refers to itself. The program uses $K^{SU}(t) = \min\{T^{RU},\, UT-2-[K^{SD}(t)]^+,\, t-1\}$, which is what EGRET computes.
 \item \textbf{The additional term in (41).} The program uses $-[(SD+K^{SD}(t)RD) - (SU+(K^{SU}(t)+1)RU)]^+$ as the coefficient of $v(t-(K^{SU}(t)+1))$, with the same difference and sign as current EGRET. It adds the term whenever $K^{SU}(t) < T^{RU}$, as the source says, whereas EGRET adds it in fewer cases. The published coefficient can cut off feasible points. For example, take $\Pmin=0$, $\Pmax=100$, $SU=59$, $RU=20$, $SD=10$, $RD=20$, and $UT=7$, so that $T^{RU}=2$, $T^{RD}=4$, $K^{SD}(t)=4$, and $K^{SU}(t)=1$ away from the ends of the horizon. A generator that starts at $t-2$ and stays on may produce $99$ at $t$, but the published term gives $p(t) \le 91$. The corrected term left the LP bound unchanged on the three instances where this was measured.
-\item \textbf{Equation (48).} The operands of $[\cdot]^+$ are reversed as published, and the program uses $[C^w(l)-C^v(l)]^+$ in (48a) and $[C^v(l)-C^w(l)]^+$ in (48b), as EGRET does. The published form is invalid. With $\Pmin=10$, breakpoints $10, 30, 50$, $SU=20$, $SD=40$, and $UT=1$, published (48a) gives $p^2(t) \le -10$ for a one-period run, which is feasible. The two forms coincide when $SU=SD$.
+\item \textbf{Equation (48).} The operands of $[\cdot]^+$ are reversed as published, and the program uses $[C^w(l)-C^v(l)]^+$ in (48a) and $[C^v(l)-C^w(l)]^+$ in (48b), as EGRET does. The published form is invalid. With $\Pmin=10$, breakpoints $10, 30, 50$, $SU=20$, $SD=40$, and $UT=1$, published (48a) gives $p^2(t) \le -10$ for a one-period run, even though such a run is feasible. The two forms coincide when $SU=SD$.
 \item \textbf{Reserves.} The program adds $p_W(t)$ to the left-hand side of (67), as EGRET does. The reserve requirement in the source's (68) is equivalent to the version with this term when load is met exactly, using (65) and $r(t)=\pbar(t)-p(t)$, whereas (67) as published in effect requires thermal generators to cover the renewable output as well.
 \item \textbf{Long minimum times.} Some instances have $UT$ or $DT$ greater than $T$, in which case the ranges in (4) and (5) are empty and the minimum time would not be enforced. The program uses the ranges $\{\min\{UT,T\},\dots,T\}$ and $\{\min\{DT,T\},\dots,T\}$, with the sums clipped to the horizon. EGRET also caps these minimum times at $T$.
 \item \textbf{Network.} The pglib-uc instances have no network, so the program uses the one-bus case of Knueven, Ostrowski, and Watson and a single aggregate renewable variable per period.
