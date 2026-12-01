@@ -95,7 +95,7 @@ decomposing them. The interpretation of the algebraic model is done by
 an LLM and the instantiation of the model in a solver is done by C
 code. It took the LLM about 13 minutes to read the entire paper and then
 produce the C program for one of the models in it.
-With the paper and program already in its context, a Claude Code session took 79 seconds to update the C program after we added a constraint to the formulation's LaTeX (a system-wide limit on start-ups per period), and 38 seconds to update it after we removed the constraint again. These times include recompiling the C program but not solving any instances.
+With the paper and program already in its context, a Claude Code session took 79 seconds to update the C program after we added a constraint to the formulation's LaTeX (a system-wide limit on start-ups per period), and 38 seconds to update it after we removed the constraint again. These times include recompiling the C program but not solving any instances. Appendix~\ref{app:jump} gives the corresponding times for a JuMP model.
 
 An AML and an LLM are not interchangeable translators, however. An AML
 translates the same way every time and leaves behind a readable model
@@ -299,6 +299,23 @@ Claude Code identified and implemented these departures without seeing EGRET, as
 \end{itemize}
 
 The program follows the published (35) at $t=1$, which differs from EGRET. EGRET's right-hand side is larger by $\Pmin w(1)$, which accounts for the one LP difference in Section~\ref{sec:validation} and the 13 in Section~\ref{sec:allpglib}. Both forms are valid and have the same integer solutions, and the published one is tighter.
+
+\section{The Same Change in JuMP}
+\label{app:jump}
+
+For comparison with the times in Section~\ref{sec:discussion}, a Claude Code session (version 2.1.333, same model) wrote formulation (T) in JuMP~\cite{lubin2023}. It worked from the C program rather than from the paper, so that the two implement the same model, including the departures in Appendix~\ref{app:departures}. On all seven instances the JuMP model has the same numbers of variables, binaries, constraints, and nonzeros as the C program, and the same LP bounds to six decimal places.
+
+The constraint added in Section~\ref{sec:discussion} limits start-ups in each period to three:
+\[
+\sum_{g \in \mathcal{G}} v_g(t) \le 3 \qquad \forall t \in \mathcal{T}.
+\]
+In the JuMP model it is two lines, inside the existing loop over periods:
+\begin{verbatim}
+    # start-up limit
+    @constraint(m, sum(v[g, t] for g in G) <= 3)
+\end{verbatim}
+
+We timed rebuilding the model after adding these lines and again after removing them. Each rebuild ran in a Julia session that had already built the model before the change, as a JuMP user would typically work. A rebuild consists of loading the edited file, which recompiles the model-building function, building the model for one instance, and passing it to Gurobi, with no solve. Over five repetitions, the median times after the addition and after the removal were 1.9 and 1.9~seconds on an RTS-GMLC instance with 73 generators, and 5.2 and 5.0~seconds on a FERC instance with 978 generators. Unlike the times for the C program, these do not include making the change, which a person would do by hand. Unlike recompiling the C program, they include building the model for an instance, so they grow with its size. The runs used Julia 1.13.4, JuMP 1.32.1, and Gurobi.jl 1.9.3, with Gurobi 13.0.2 on the same laptop.
 
 \bibliographystyle{plain}
 \bibliography{new_aml_era}

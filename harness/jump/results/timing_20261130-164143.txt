@@ -1,0 +1,66 @@
+julia 1.13.4;  [2e9cd046] Gurobi v1.9.3; [682c06a0] JSON v1.13.4; [4076af6c] JuMP v1.32.1; [de0858da] Printf v1.11.0;
+Model name: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics
+== rts_gmlc_2020-07-06, fresh process
+rep 1 add: 5.87 s
+rep 1 remove: 5.90 s
+rep 2 add: 5.88 s
+rep 2 remove: 5.85 s
+rep 3 add: 5.85 s
+rep 3 remove: 5.90 s
+rep 4 add: 6.08 s
+rep 4 remove: 5.83 s
+rep 5 add: 5.83 s
+rep 5 remove: 5.92 s
+== rts_gmlc_2020-07-06, warm session
+rep 1
+initial: 4.02 s (44488 constraints)
+add: 1.9 s (44536 constraints)
+remove: 1.83 s (44488 constraints)
+rep 2
+initial: 3.98 s (44488 constraints)
+add: 1.87 s (44536 constraints)
+remove: 1.86 s (44488 constraints)
+rep 3
+initial: 3.82 s (44488 constraints)
+add: 1.92 s (44536 constraints)
+remove: 1.86 s (44488 constraints)
+rep 4
+initial: 3.82 s (44488 constraints)
+add: 1.91 s (44536 constraints)
+remove: 1.85 s (44488 constraints)
+rep 5
+initial: 3.88 s (44488 constraints)
+add: 1.85 s (44536 constraints)
+remove: 1.88 s (44488 constraints)
+== ferc_2015-04-01_lw, fresh process
+rep 1 add: 9.51 s
+rep 1 remove: 9.32 s
+rep 2 add: 9.49 s
+rep 2 remove: 9.38 s
+rep 3 add: 9.25 s
+rep 3 remove: 9.26 s
+rep 4 add: 9.23 s
+rep 4 remove: 9.21 s
+rep 5 add: 9.34 s
+rep 5 remove: 9.26 s
+== ferc_2015-04-01_lw, warm session
+rep 1
+initial: 7.04 s (536643 constraints)
+add: 5.21 s (536691 constraints)
+remove: 5.02 s (536643 constraints)
+rep 2
+initial: 7.07 s (536643 constraints)
+add: 5.18 s (536691 constraints)
+remove: 5.14 s (536643 constraints)
+rep 3
+initial: 7.09 s (536643 constraints)
+add: 5.17 s (536691 constraints)
+remove: 5.03 s (536643 constraints)
+rep 4
+initial: 7.08 s (536643 constraints)
+add: 5.26 s (536691 constraints)
+remove: 5.01 s (536643 constraints)
+rep 5
+initial: 7.08 s (536643 constraints)
+add: 5.19 s (536691 constraints)
+remove: 5.13 s (536643 constraints)
