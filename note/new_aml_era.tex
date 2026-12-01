@@ -95,7 +95,7 @@ decomposing them. The interpretation of the algebraic model is done by
 an LLM and the instantiation of the model in a solver is done by C
 code. It took the LLM about 13 minutes to read the entire paper and then
 produce the C program for one of the models in it.
-With the paper and program already in its context, a Claude Code session took 79 seconds to update the C program after we added a constraint to the formulation's LaTeX (a system-wide limit on start-ups per period), and 38 seconds to update it after we removed the constraint again. These times include recompiling the program but not solving any instances.
+With the paper and program already in its context, a Claude Code session took 79 seconds to update the C program after we added a constraint to the formulation's LaTeX (a system-wide limit on start-ups per period), and 38 seconds to update it after we removed the constraint again. These times include recompiling the C program but not solving any instances.
 
 An AML and an LLM are not interchangeable translators, however. An AML
 translates the same way every time and leaves behind a readable model
