@@ -14,7 +14,7 @@
 
 \title{A New AML Era}
 \author{David L. Woodruff\\Graduate School of Management\\University of California, Davis\\\texttt{DLWoodruff@UCDavis.edu}}
-\date{November 30, 2026}
+\date{\today}
 
 \begin{document}
 
@@ -40,8 +40,9 @@ notation of a textbook. An AML serves as a translator to produce the
 data structures a solver needs.  This note asks the question: Why not
 let a large language model (LLM) go directly from the algebraic
 notation to an implementation for deployment in, say, the C
-programming language and ``cut out the middleman'' so to speak? We
-suggest a few answers to this question, but also demonstrate using
+programming language and ``cut out the middleman'' so to speak?
+In Section~\ref{sec:discussion}, we
+suggest a few answers to this question, but we also demonstrate using
 Claude Code~\cite{claudecode} that it is a very reasonable question.
 
 
@@ -95,9 +96,19 @@ decomposing them. The interpretation of the algebraic model is done by
 an LLM and the instantiation of the model in a solver is done by C
 code. It took the LLM about 13 minutes to read the entire paper and then
 produce the C program for one of the models in it.
-With the paper and program already in its context, a Claude Code session took 79 seconds to update the C program after we added a constraint to the formulation's LaTeX (a system-wide limit on start-ups per period), and 38 seconds to update it after we removed the constraint again. These times include recompiling the C program but not solving any instances. Appendix~\ref{app:jump} gives the corresponding times for a JuMP model.
+With the paper and program already in its context, a Claude Code session took 79 seconds to update the C program after we added a constraint to the formulation's LaTeX (a system-wide limit on start-ups per period), and 38 seconds to update it after we removed the constraint again. These times include recompiling the C program but not solving any instances.
 
-An AML and an LLM are not interchangeable translators, however. An AML
+For modelers in some settings, particularly academic settings, the
+time for the LLM to update the C code may be significant compared to
+the time to consider changes to the model during development. Updates
+can be much faster using an AML (for example, Appendix~\ref{app:jump}
+gives the corresponding times for a JuMP model, which are an order of
+magnitude less). It would make sense to do development in an AML and
+then have an LLM create a C implementation for deployment. For models
+that will never be deployed, there is no particular reason to want a
+C implementation at all.
+
+An AML and an LLM are not interchangeable translators. An AML
 translates the same way every time and leaves behind a readable model
 that can be maintained and passed to other solvers, whereas the LLM
 left us more than a thousand lines of C tied to one solver's API (on the
@@ -126,7 +137,8 @@ At the time of this writing, the use of LLMs in optimization model
 development is still evolving. Certainly, LLMs are very good at
 translating models from one format to another, freeing modelers to
 express their models however they like and rely on an LLM to translate
-them fairly quickly into another format for deployment or further development.
+them fairly quickly into another language for deployment or further
+development.
 
 \section*{Code and Data Availability}
 
